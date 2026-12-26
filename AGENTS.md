@@ -29,9 +29,18 @@ NeoForge Minecraft mod (MC 1.21.1, NeoForge 21.1.219, Java 21, Gradle 9.2.1 wrap
 4. `assets/java_error_404/models/item/<name>.json` — flat `item/generated` model
 5. `lang/en_us.json` + `lang/zh_cn.json` — `item.java_error_404.<name>` (both languages are maintained)
 
+## New content (weapons / enchantments / entities)
+
+- **`item/ExceptionWandItem.java`** — right-click casts a random exception on the nearest entity inside 8 blocks; sneak + right-click prints a random exception name in the action bar. Registered as `exception_wand` in `ModItems`.
+- **`item/ExceptionGrenadeItem.java`** + **`item/ExceptionBomb.java`** (+ `item/ModEntities.java`) — a `ThrowableItemProjectile` subclass registered as entity type `exception_bomb`. On `onHitEntity` it writes the crash tags into the victim's persistent data and applies `hurt(genericKill, MAX_VALUE)`. Two items: `exception_grenade_fatal` (StackOverflowError) and `exception_grenade_soft` (SocketException).
+- **`enchantment/ModEnchantments.java`** — in 1.21.1 enchantments are **datapack JSON** (`src/main/resources/data/java_error_404/enchantment/<name>.json`) plus Java-side effect hooks. `ModEnchantments.level(stack, serverLevel, key)` resolves the holder via `EnchantmentHelper.getItemEnchantmentLevel(holder, stack)` (the `ItemStack.getEnchantmentLevel` method does not exist in 1.21.1). Four enchantments: `exception_propagation`, `exception_chain`, `memory_leak`, `recursion`. Effects are applied in `ModEvents.onAttackEntity`.
+- **`data/java_error_404/tags/item/enchantable/exception_weapons.json`** — the `supported_items` tag shared by the four enchantments. Add new weapons here if they should be enchantable.
+- **`textures/item/exception_wand.png`, `exception_grenade_fatal.png`, `exception_grenade_soft.png`** — 16×16 pixel art generated with PIL (tracked, unlike `404.png`).
+
 ## Gotchas
 
-- All exception-item models reference texture `java_error_404:item/404`, but `textures/item/404.png` is **gitignored** — a fresh clone renders those items with missing textures. Only `java_item.png`, `java_network_packet.png`, `scissors.png` are tracked.
+- All exception-item models reference texture `java_error_404:item/404`, but `textures/item/404.png` is **gitignored** — a fresh clone renders those items with missing textures. Only `java_item.png`, `java_network_packet.png`, `scissors.png` (plus the three new weapon textures) are tracked.
+- `ServerLevel.sendParticles` overloads do **not** include `(Player, ParticleOptions, x, y, z, ...)`. The player-targeted overload is `(ServerPlayer, ParticleOptions, boolean force, x, y, z, count, dx, dy, dz, speed)` — forgetting the `force` boolean causes a compile error. That is what broke CI on `f1e6d15`.
 - `network/CrashPayload.java` and `network/DisconnectPayload.java` are dead, unregistered leftovers. `CrashPayload` reuses the same `java_error_404:crash` payload id as `ClientboundCrashPacket`, so registering it would collide. Extend the `*Packet` classes, not these.
 - There is no mixin anymore: `ClientPacketListener.handleBundlePacket` is never dispatched in 1.21.1 (bundles are split by the pipeline `PacketBundleUnpacker` before reaching the listener), so bundle-based mixins are dead code — disconnect via `Connection.exceptionCaught`, not mixins.
 - `src/main/resources/java_error_404.refmap.json` is committed; `processResources` in `build.gradle` expands `${...}` placeholders from `gradle.properties` into `META-INF/neoforge.mods.toml`.

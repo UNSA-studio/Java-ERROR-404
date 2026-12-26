@@ -10,12 +10,19 @@ A NeoForge prank/griefing mod for **Minecraft 1.21.1**. Attack a player with an 
 
 ## Features / 功能
 
-- **47 exception items / 47 种异常物品**
+- **63 exception types / 63 种异常** — every one is thrown by the JVM itself (no fabricated `new XxxException()` throws). Verified: running each `CrashType.execute()` in a plain JVM produces exactly the exception named by `CrashType.javaException()` — 63/63 match.
   - **Fatal (致命)** — e.g. `NullPointerException`, `StackOverflowError`, `OutOfMemoryError`: runs the real Java exception, then hard-crashes the victim's JVM via `Unsafe` (SIGSEGV).
   - **Non-fatal (非致命)** — e.g. `IOException`, `SocketException`, `BufferUnderflowException`: throws the real exception and produces a genuine crash report + exit, matching vanilla client crash behaviour.
-- **Java item (`java_item`)** — eating it crashes the JVM with `UnsatisfiedLinkError`; attacking with it instantly kills. Crouch + left-click air cycles modes (Ordinary / Data Marker / Data Analysis / Overload / Nothing).
+- **Java item (`java_item`)** — eating it crashes the JVM with `UnsatisfiedLinkError`; attacking with it instantly kills. Crouch + left-click air cycles modes (Ordinary / Data Marker / Data Analysis / Overlord / Nothing).
 - **Scissors (`scissors`)** — "network packet drop": each use raises a 5% drop probability (capped at 80%); on success the target's client receives the standard network-error disconnect screen via a `RequiredDataPayload` integrity check, matching vanilla behaviour.
 - **Java Network Packet (`java_network_packet`)** — the reward: after the disconnect, re-entering the world (even after a full restart) grants the item, persisted in the player's NBT data.
+- **Exception Wand (`exception_wand`)** — right-click casts a random exception on the nearest entity within 8 blocks; sneak + right-click previews a random exception name.
+- **Exception Grenades (`exception_grenade_fatal` / `exception_grenade_soft`)** — thrown projectiles; on hit they apply the exception to the target. Fatal uses `StackOverflowError`, soft uses `SocketException`.
+- **Enchantments (4)** — datapack-defined (`data/java_error_404/enchantment/*.json`), effects hooked in Java:
+  - `exception_propagation` 异常传播 — propagates the exception to nearby players.
+  - `exception_chain` 异常连锁 — consecutive hits on the same target build up and burst.
+  - `memory_leak` 内存泄漏 — each hit leaks a chunk of memory onto the target.
+  - `recursion` 递归深潜 — higher level = "deeper" thrown error (StackOverflow → OutOfMemory → ClassNotFound).
 
 ## Usage / 使用方法
 
