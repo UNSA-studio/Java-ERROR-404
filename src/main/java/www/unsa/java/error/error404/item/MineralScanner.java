@@ -84,8 +84,8 @@ public class MineralScanner {
                         double px = pos.getX() + (ex * 1.0 / edges);
                         double py = pos.getY() + (ey * 1.0 / edges);
                         double pz = pos.getZ() + (ez * 1.0 / edges);
-                        // 只发送给扫描者本人
-                        level.sendParticles(player, particle, px, py, pz, 1, 0, 0, 0, 0.01);
+                        // 只发送给扫描者本人（重载签名：ServerPlayer, ParticleOptions, boolean force, x, y, z, count, dx, dy, dz, speed）
+                        level.sendParticles(player, particle, true, px, py, pz, 1, 0, 0, 0, 0.01);
                     }
                 }
             }
