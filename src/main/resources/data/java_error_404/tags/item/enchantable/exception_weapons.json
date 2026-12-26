@@ -1,0 +1,13 @@
+{
+  "values": [
+    "java_error_404:java_item",
+    "java_error_404:scissors",
+    "java_error_404:null_pointer_exception",
+    "java_error_404:class_cast_exception",
+    "java_error_404:out_of_memory_error",
+    "java_error_404:stack_overflow_error",
+    "java_error_404:unsupported_operation_exception",
+    "java_error_404:illegal_state_exception",
+    "java_error_404:arithmetic_exception"
+  ]
+}

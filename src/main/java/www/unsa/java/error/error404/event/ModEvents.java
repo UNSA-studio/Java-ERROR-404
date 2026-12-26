@@ -3,6 +3,7 @@ package www.unsa.java.error.error404.event;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 import www.unsa.java.error.error404.JavaError404;
+import www.unsa.java.error.error404.enchantment.ModEnchantments;
 import www.unsa.java.error.error404.item.ExceptionItem;
 import www.unsa.java.error.error404.item.JavaItem;
 import www.unsa.java.error.error404.item.ModItems;
@@ -63,11 +65,61 @@ public class ModEvents {
         // 只对玩家写崩溃标记（生物的死亡不触发 onLivingDeath 的玩家逻辑，写了也残留）
         if (weapon.getItem() instanceof ExceptionItem exc && target instanceof Player targetPlayer) {
             CompoundTag data = targetPlayer.getPersistentData();
-            data.putString(ExceptionItem.TAG_CRASH_TYPE, exc.getCrashType().name());
+            CrashType baseType = exc.getCrashType();
+
+            // 附魔：递归深潜 —— 等级越高，投出的异常越"深"
+            if (attacker.level() instanceof ServerLevel sl) {
+                int rec = ModEnchantments.recursion(weapon, sl);
+                baseType = ModEnchantments.recursionType(rec, baseType);
+            }
+
+            data.putString(ExceptionItem.TAG_CRASH_TYPE, baseType.name());
             data.putBoolean(ExceptionItem.TAG_CAUSES_CRASH, exc.isCausesCrash());
             data.putBoolean(ExceptionItem.TAG_IS_SUICIDE, false);
             target.hurt(attacker.damageSources().genericKill(), Float.MAX_VALUE);
             event.setCanceled(true);
+        }
+
+        // 附魔效果（只影响物品攻击，不干扰原版）
+        if (attacker.level() instanceof ServerLevel sl) {
+            int propagation = ModEnchantments.exceptionPropagation(weapon, sl);
+            if (propagation > 0 && target instanceof Player) {
+                // 异常传播：把目标周围 6*等级 格内的其他玩家也标上，且随后传导
+                double radius = 6.0 * propagation;
+                for (var nearby : target.level().getEntities(target,
+                        target.getBoundingBox().inflate(radius),
+                        e -> e instanceof ServerPlayer)) {
+                    if (nearby instanceof ServerPlayer other && other != target) {
+                        CompoundTag nd = other.getPersistentData();
+                        if (!nd.getBoolean(ExceptionItem.TAG_CAUSES_CRASH)) {
+                            nd.putString(ExceptionItem.TAG_CRASH_TYPE,
+                                (weapon.getItem() instanceof ExceptionItem e2 ? e2.getCrashType() : CrashType.NULL_POINTER).name());
+                            nd.putBoolean(ExceptionItem.TAG_CAUSES_CRASH, false);
+                            nd.putBoolean(ExceptionItem.TAG_IS_SUICIDE, false);
+                        }
+                    }
+                }
+            }
+
+            int leak = ModEnchantments.memoryLeak(weapon, sl);
+            if (leak > 0) {
+                // 内存泄漏：目标会永久泄漏（写入 persistent data 作为计数）
+                CompoundTag d = target.getPersistentData();
+                d.putInt("j404_memory_leak", d.getInt("j404_memory_leak") + leak);
+            }
+
+            int chain = ModEnchantments.exceptionChain(weapon, sl);
+            if (chain > 0) {
+                // 异常连锁：连续命中同一目标累加伤害倍率
+                CompoundTag d = target.getPersistentData();
+                int c = d.getInt("j404_chain_count") + 1;
+                d.putInt("j404_chain_count", c);
+                if (c >= 3 * chain) {
+                    d.putInt("j404_chain_count", 0);
+                    // 连锁爆发：额外触发一次致命伤害
+                    target.hurt(attacker.damageSources().genericKill(), 1.0f);
+                }
+            }
         }
     }
 

@@ -71,6 +71,26 @@ public class ModCreativeTabs {
                 output.accept(ModItems.BIND.get());
                 output.accept(ModItems.MALFORMED_URL.get());
                 output.accept(ModItems.HTTP_RETRY.get());
+                // 新增异常
+                output.accept(ModItems.ILLEGAL_MONITOR_STATE.get());
+                output.accept(ModItems.ARRAY_STORE.get());
+                output.accept(ModItems.CLONE_NOT_SUPPORTED.get());
+                output.accept(ModItems.ASSERTION_ERROR.get());
+                output.accept(ModItems.PATTERN_SYNTAX.get());
+                output.accept(ModItems.UNKNOWN_FORMAT.get());
+                output.accept(ModItems.MISSING_FORMAT_ARG.get());
+                output.accept(ModItems.FORMATTER_CLOSED.get());
+                output.accept(ModItems.PARSE_EXCEPTION.get());
+                output.accept(ModItems.INVALID_PATH.get());
+                output.accept(ModItems.NO_SUCH_FILE.get());
+                output.accept(ModItems.DIRECTORY_NOT_EMPTY.get());
+                output.accept(ModItems.MALFORMED_INPUT.get());
+                output.accept(ModItems.UNSUPPORTED_CHARSET.get());
+                output.accept(ModItems.URI_SYNTAX.get());
+                // 新武器
+                output.accept(ModItems.EXCEPTION_WAND.get());
+                output.accept(ModItems.EXCEPTION_GRENADE_FATAL.get());
+                output.accept(ModItems.EXCEPTION_GRENADE_SOFT.get());
             })
             .build()
     );

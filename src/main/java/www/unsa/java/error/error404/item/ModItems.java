@@ -66,6 +66,37 @@ public class ModItems {
     public static final DeferredItem<Item> MALFORMED_URL = register("malformed_url_exception", () -> new ExceptionItem(CrashType.MALFORMED_URL, false));
     public static final DeferredItem<Item> HTTP_RETRY = register("http_retry_exception", () -> new ExceptionItem(CrashType.HTTP_RETRY, false));
 
+    // ===== 新增异常物品（补充 63 种异常里尚未成物品的） =====
+    public static final DeferredItem<Item> ILLEGAL_MONITOR_STATE = register("illegal_monitor_state_exception", () -> new ExceptionItem(CrashType.ILLEGAL_MONITOR_STATE, true));
+    public static final DeferredItem<Item> ARRAY_STORE = register("array_store_exception", () -> new ExceptionItem(CrashType.ARRAY_STORE, true));
+    public static final DeferredItem<Item> CLONE_NOT_SUPPORTED = register("clone_not_supported_exception", () -> new ExceptionItem(CrashType.CLONE_NOT_SUPPORTED, true));
+    public static final DeferredItem<Item> ASSERTION_ERROR = register("assertion_error", () -> new ExceptionItem(CrashType.ASSERTION_ERROR, true));
+    public static final DeferredItem<Item> PATTERN_SYNTAX = register("pattern_syntax_exception", () -> new ExceptionItem(CrashType.PATTERN_SYNTAX, true));
+    public static final DeferredItem<Item> UNKNOWN_FORMAT = register("unknown_format_conversion_exception", () -> new ExceptionItem(CrashType.UNKNOWN_FORMAT, true));
+    public static final DeferredItem<Item> MISSING_FORMAT_ARG = register("missing_format_argument_exception", () -> new ExceptionItem(CrashType.MISSING_FORMAT_ARGUMENT, true));
+    public static final DeferredItem<Item> FORMATTER_CLOSED = register("formatter_closed_exception", () -> new ExceptionItem(CrashType.FORMATTER_CLOSED, true));
+    // 新增的非致命异常
+    public static final DeferredItem<Item> PARSE_EXCEPTION = register("parse_exception", () -> new ExceptionItem(CrashType.PARSE_EXCEPTION, false));
+    public static final DeferredItem<Item> INVALID_PATH = register("invalid_path_exception", () -> new ExceptionItem(CrashType.INVALID_PATH, false));
+    public static final DeferredItem<Item> NO_SUCH_FILE = register("no_such_file_exception", () -> new ExceptionItem(CrashType.NO_SUCH_FILE, false));
+    public static final DeferredItem<Item> DIRECTORY_NOT_EMPTY = register("directory_not_empty_exception", () -> new ExceptionItem(CrashType.DIRECTORY_NOT_EMPTY, false));
+    public static final DeferredItem<Item> MALFORMED_INPUT = register("malformed_input_exception", () -> new ExceptionItem(CrashType.MALFORMED_INPUT, false));
+    public static final DeferredItem<Item> UNSUPPORTED_CHARSET = register("unsupported_charset_exception", () -> new ExceptionItem(CrashType.UNSUPPORTED_CHARSET, false));
+    public static final DeferredItem<Item> URI_SYNTAX = register("uri_syntax_exception", () -> new ExceptionItem(CrashType.URI_SYNTAX, false));
+
+    // ===== 新武器 =====
+    /** 异常法杖 — 右键对最近的实体施放随机异常 */
+    public static final DeferredItem<Item> EXCEPTION_WAND = register("exception_wand", () -> new ExceptionWandItem(
+        new CrashType[]{
+            CrashType.NULL_POINTER, CrashType.ARITHMETIC, CrashType.ARRAY_INDEX_OUT_OF_BOUNDS,
+            CrashType.CLASS_CAST, CrashType.NUMBER_FORMAT, CrashType.ILLEGAL_STATE,
+            CrashType.NO_SUCH_ELEMENT, CrashType.CONCURRENT_MODIFICATION, CrashType.OUT_OF_MEMORY
+        }, true));
+    /** 致命异常手雷 */
+    public static final DeferredItem<Item> EXCEPTION_GRENADE_FATAL = register("exception_grenade_fatal", () -> new ExceptionGrenadeItem(CrashType.STACK_OVERFLOW, true));
+    /** 非致命异常手雷 */
+    public static final DeferredItem<Item> EXCEPTION_GRENADE_SOFT = register("exception_grenade_soft", () -> new ExceptionGrenadeItem(CrashType.SOCKET, false));
+
     private static DeferredItem<Item> register(String name, Supplier<Item> sup) {
         return ITEMS.register(name, sup);
     }
